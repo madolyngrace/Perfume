@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Madolyn's Fragrance Wardrobe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" href="data:,">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fragrance Wardrobe">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg: #F1ECF7;
+  --card: #FFFFFF;
+  --lavender: #8B6FA8;
+  --brown: #6B4226;
+  --ink: #2E2A26;
+  --muted: #8A7C96;
+  --line: #E0D4EC;
+  --status-green: #6B8F71;
+  --clay: #C9A45C;
+  --sky: #6F93A8;
+  --dusty: #B4A0A6;
+}
+
+*{ box-sizing: border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito Sans', sans-serif;
+  min-height: 100vh;
+}
+.wrap{ max-width: 1100px; margin: 0 auto; padding: 40px 24px 100px; }
+
+.title-row{
+  display:flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+.eyebrow{
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lavender);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1{
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 34px;
+  margin: 0;
+  color: var(--brown);
+}
+.header-right{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+.stats{ font-size: 14px; color: var(--muted); display: flex; gap: 16px; }
+.stats b{ color: var(--ink); font-weight: 700; }
+.backup-buttons{ display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.backup-buttons .btn{ padding: 6px 11px; font-size: 12px; text-align: center; }
+
+/* Controls */
+.controls{ display:flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.search{ flex: 1 1 220px; }
+.search input{
+  width: 100%; padding: 10px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card);
+  font-family: 'Nunito Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none;
+}
+.search input:focus{ border-color: var(--lavender); }
+
+.pill-group{ display:flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pill{
+  padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); font-size: 12px; color: var(--muted); cursor: pointer;
+  font-family: 'Nunito Sans', sans-serif; font-weight: 600; white-space: nowrap; transition: all .15s;
+}
+.pill.active{ background: var(--lavender); border-color: var(--lavender); color: white; }
+
+select.sort{
+  padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); font-family: 'Nunito Sans', sans-serif; font-size: 12px;
+  color: var(--ink); cursor: pointer; outline: none; max-width: 140px;
+}
+select.sort.is-active{ background: var(--lavender); border-color: var(--lavender); color: white; }
+
+#filterRow{ margin-bottom: 20px; align-items:center; justify-content:space-between; flex-wrap: nowrap; overflow-x:auto; }
+#filterRow::-webkit-scrollbar{ display:none; }
+#filterRow{ scrollbar-width:none; }
+
+/* Category tiles */
+.tiles-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+.tile{
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 10px; text-align: center; cursor: pointer;
+  transition: transform .15s, box-shadow .15s; position: relative;
+  background-size: cover; background-position: center; min-height: 68px;
+}
+.tile:hover{ transform: translateY(-2px); box-shadow: 0 6px 14px rgba(139,111,168,0.15); }
+.tile.active{ background-color: var(--lavender); border-color: var(--lavender); }
+.tile.active .tile-count, .tile.active .tile-label{ color: white; }
+.tile.has-image .tile-count, .tile.has-image .tile-label{ color: white; }
+.tile-count{ font-family: 'Playfair Display', serif; font-weight: 600; font-size: 22px; color: var(--brown); line-height: 1; }
+.tile-label{ font-size: 11px; color: var(--muted); margin-top: 3px; }
+.tile-img-btn{
+  position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,0.85); font-size: 11px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s;
+}
+.tile:hover .tile-img-btn{ opacity: 1; }
+.tile-remove-btn{
+  position: absolute; top: 6px; right: 32px; width: 20px; height: 20px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,0.85); color: var(--ink); font-size: 13px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s;
+}
+.tile:hover .tile-remove-btn{ opacity: 1; }
+
+.results-count{ font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+.results-count b{ color: var(--ink); font-weight: 700; }
+
+/* Grid */
+.grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.card{
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px; cursor: pointer; transition: transform .15s, box-shadow .15s;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.card:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139,111,168,0.12); }
+.card-top{ display:flex; align-items:flex-start; justify-content: space-between; gap: 8px; }
+.status-dot{ width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink:0; }
+.status-Active{ background: var(--status-green); }
+.status-Wishlist{ background: var(--clay); }
+.status-Backup{ background: var(--sky); }
+.status-Used\ Up{ background: var(--dusty); }
+
+.note-badge{
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: var(--lavender);
+  background: #F3EEF9; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+}
+.brand{ font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lavender); font-weight: 700; margin: 0; }
+.pname{ font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 600; margin: 2px 0 0; color: var(--ink); line-height: 1.2; }
+.tags{ display:flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.tag{ font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #F3EEF9; color: var(--muted); border: 1px solid var(--line); }
+
+.empty{ grid-column: 1 / -1; text-align: center; padding: 70px 20px; color: var(--muted); }
+.empty h2{ font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; color: var(--brown); font-size: 24px; margin-bottom: 8px; }
+
+/* FAB */
+.fab{
+  position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--lavender); color: white; border: none; font-size: 28px; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(139,111,168,0.35); display: flex; align-items: center;
+  justify-content: center; transition: transform .15s; z-index: 40;
+}
+.fab:hover{ transform: scale(1.06); }
+
+/* Modal */
+.overlay{ position: fixed; inset: 0; background: rgba(46,42,38,0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+.overlay.show{ display: flex; }
+.modal{
+  background: #FAF7FB; border-radius: 18px; padding: 28px; width: 100%; max-width: 460px;
+  max-height: 88vh; overflow-y: auto; box-shadow: 0 30px 60px rgba(0,0,0,0.22);
+}
+.modal h2{ font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; color: var(--brown); margin: 0 0 18px; font-size: 24px; }
+.field{ margin-bottom: 13px; }
+.field label{ display:block; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+.field input[type=text], .field select, .field textarea{
+  width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--card); font-family: 'Nunito Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus{ border-color: var(--lavender); }
+.field textarea{ resize: vertical; min-height: 55px; }
+.row2{ display:grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+
+.modal-actions{ display:flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; }
+.btn{ padding: 10px 18px; border-radius: 999px; border: none; font-family: 'Nunito Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+.btn:hover{ opacity: 0.88; }
+.btn-primary{ background: var(--lavender); color: white; }
+.btn-ghost{ background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn-danger{ background: transparent; color: #B4726B; }
+.btn-tiny{ padding: 6px 11px; font-size: 12px; }
+.loading-msg{ text-align:center; padding: 60px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="title-row">
+    <div>
+      <p class="eyebrow">Fragrance Inventory</p>
+      <h1>Madolyn's Fragrance Wardrobe</h1>
+    </div>
+    <div class="header-right">
+      <div class="stats" id="stats"></div>
+      <div class="backup-buttons">
+        <button type="button" class="btn btn-ghost btn-tiny" id="exportCsvBtn">Export to CSV</button>
+        <button type="button" class="btn btn-ghost btn-tiny" id="exportBtn">Export backup</button>
+        <button type="button" class="btn btn-ghost btn-tiny" id="importBtn">Import backup</button>
+        <input type="file" id="importInput" accept="application/json,.json" style="display:none;">
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search"><input type="text" id="searchInput" placeholder="Search brand, name, or notes…"></div>
+    <select class="sort" id="sortSelect">
+      <option value="recent">Newest first</option>
+      <option value="brand">Brand A–Z</option>
+      <option value="name">Name A–Z</option>
+      <option value="noteFamily">Note family</option>
+    </select>
+  </div>
+
+  <div class="pill-group" id="filterRow">
+    <div class="pill-group" id="statusPills"></div>
+    <div class="pill-group" id="noteFilterGroup">
+      <select class="sort pill-select" id="noteFamilySelect"></select>
+      <select class="sort pill-select" id="brandSelect"></select>
+      <select class="sort pill-select" id="sizeSelect"></select>
+    </div>
+  </div>
+
+  <div class="tiles-grid" id="categoryTiles"></div>
+  <input type="file" id="tileImageInput" accept="image/*" style="display:none;">
+
+  <p class="results-count" id="resultsCount"></p>
+
+  <div class="grid" id="grid">
+    <div class="loading-msg">Loading your collection…</div>
+  </div>
+</div>
+
+<button class="fab" id="addBtn" title="Add fragrance">+</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add a fragrance</h2>
+    <input type="hidden" id="editId">
+
+    <div class="field">
+      <label>Brand</label>
+      <input type="text" id="fBrand" placeholder="e.g. Maison Margiela">
+    </div>
+    <div class="field">
+      <label>Fragrance name</label>
+      <input type="text" id="fName" placeholder="e.g. Jazz Club">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Category</label>
+        <select id="fCategory">
+          <option>EDP</option>
+          <option>EDT</option>
+          <option>Body Mist</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Size</label>
+        <select id="fSize">
+          <option>100ml</option>
+          <option>50ml</option>
+          <option>Full Size</option>
+          <option>Travel</option>
+          <option>Sample</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Status</label>
+        <select id="fStatus">
+          <option>Active</option>
+          <option>Wishlist</option>
+          <option>Backup</option>
+          <option>Used Up</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Note family</label>
+        <select id="fNoteFamily">
+          <option>Floral</option>
+          <option>Fruity</option>
+          <option>Citrus</option>
+          <option>Green</option>
+          <option>Aquatic</option>
+          <option>Woody</option>
+          <option>Oriental/Amber</option>
+          <option>Gourmand</option>
+          <option>Spicy</option>
+          <option>Musky</option>
+          <option>Powdery</option>
+          <option>Aromatic</option>
+          <option>Chypre</option>
+          <option>Leather</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notes (optional)</label>
+      <textarea id="fNotes" placeholder="Top/heart/base notes, occasion, longevity…"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="deleteBtn" style="display:none;">Delete</button>
+      <div style="flex:1;"></div>
+      <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'perfume-products';
+const TILE_IMAGE_KEY = 'perfume-tile-images';
+let tileImages = {};
+
+const CATEGORIES = ['All','EDP','EDT','Body Mist','Other'];
+const STATUSES = ['All','Active','Wishlist','Backup','Used Up'];
+const NOTE_FAMILIES = ['All','Floral','Fruity','Citrus','Green','Aquatic','Woody','Oriental/Amber','Gourmand','Spicy','Musky','Powdery','Aromatic','Chypre','Leather','Other'];
+const SIZES = ['All','100ml','50ml','Full Size','Travel','Sample'];
+
+let products = [];
+let activeCategory = 'All';
+let activeStatus = 'All';
+let activeNoteFamily = 'All';
+let activeBrand = 'All';
+let activeSize = 'All';
+let searchTerm = '';
+let editingId = null;
+let pendingTileCategory = null;
+
+function uid(){ return 'pf_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+async function loadProducts(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    products = raw ? JSON.parse(raw) : [];
+  }catch(e){ products = []; }
+}
+async function saveProducts(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(products)); }
+  catch(e){ console.error('Storage error', e); }
+}
+async function loadTileImages(){
+  try{
+    const raw = localStorage.getItem(TILE_IMAGE_KEY);
+    tileImages = raw ? JSON.parse(raw) : {};
+  }catch(e){ tileImages = {}; }
+}
+async function saveTileImages(){
+  try{ localStorage.setItem(TILE_IMAGE_KEY, JSON.stringify(tileImages)); }
+  catch(e){ console.error('Storage error', e); }
+}
+
+function buildCategoryTiles(){
+  const wrap = document.getElementById('categoryTiles');
+  wrap.innerHTML = '';
+  CATEGORIES.filter(c=>c!=='All').forEach(cat=>{
+    const count = products.filter(p=>p.category===cat).length;
+    const img = tileImages[cat];
+    const tile = document.createElement('div');
+    tile.className = 'tile' + (activeCategory===cat ? ' active' : '') + (img ? ' has-image' : '');
+    if(img){
+      tile.style.backgroundImage = `linear-gradient(rgba(46,42,38,0.15), rgba(46,42,38,0.5)), url('${img}')`;
+    }
+    tile.onclick = ()=>{
+      activeCategory = (activeCategory === cat) ? 'All' : cat;
+      render();
+    };
+
+    const content = document.createElement('div');
+    content.innerHTML = `<div class="tile-count">${count}</div><div class="tile-label">${escapeHtml(cat)}</div>`;
+    tile.appendChild(content);
+
+    const imgBtn = document.createElement('button');
+    imgBtn.type = 'button';
+    imgBtn.className = 'tile-img-btn';
+    imgBtn.title = img ? 'Change photo' : 'Add photo';
+    imgBtn.textContent = '🖼️';
+    imgBtn.onclick = (e)=>{
+      e.stopPropagation();
+      pendingTileCategory = cat;
+      document.getElementById('tileImageInput').click();
+    };
+    tile.appendChild(imgBtn);
+
+    if(img){
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'tile-remove-btn';
+      removeBtn.title = 'Remove photo';
+      removeBtn.textContent = '×';
+      removeBtn.onclick = async (e)=>{
+        e.stopPropagation();
+        delete tileImages[cat];
+        await saveTileImages();
+        buildCategoryTiles();
+      };
+      tile.appendChild(removeBtn);
+    }
+    wrap.appendChild(tile);
+  });
+}
+
+document.getElementById('tileImageInput').onchange = (e)=>{
+  const file = e.target.files[0];
+  if(!file || !pendingTileCategory) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = async ()=>{
+      const maxWidth = 500;
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      tileImages[pendingTileCategory] = dataUrl;
+      await saveTileImages();
+      pendingTileCategory = null;
+      document.getElementById('tileImageInput').value = '';
+      buildCategoryTiles();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+function buildPills(){
+  const statWrap = document.getElementById('statusPills');
+  statWrap.innerHTML = '';
+  STATUSES.forEach(st=>{
+    const p = document.createElement('div');
+    p.className = 'pill' + (st===activeStatus ? ' active' : '');
+    p.textContent = st;
+    p.onclick = ()=>{ activeStatus = st; render(); };
+    statWrap.appendChild(p);
+  });
+
+  const noteSelect = document.getElementById('noteFamilySelect');
+  noteSelect.innerHTML = NOTE_FAMILIES.map(n=>
+    `<option value="${n}"${n===activeNoteFamily ? ' selected' : ''}>${n === 'All' ? 'Note family' : n}</option>`
+  ).join('');
+  noteSelect.classList.toggle('is-active', activeNoteFamily !== 'All');
+
+  const uniqueBrands = [...new Set(products.map(p=>p.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const brandOptions = ['All', ...uniqueBrands];
+  const brandSelect = document.getElementById('brandSelect');
+  brandSelect.innerHTML = brandOptions.map(b=>
+    `<option value="${escapeHtml(b)}"${b===activeBrand ? ' selected' : ''}>${b === 'All' ? 'Brand' : escapeHtml(b)}</option>`
+  ).join('');
+  brandSelect.classList.toggle('is-active', activeBrand !== 'All');
+
+  const sizeSelect = document.getElementById('sizeSelect');
+  sizeSelect.innerHTML = SIZES.map(s=>
+    `<option value="${s}"${s===activeSize ? ' selected' : ''}>${s === 'All' ? 'Size' : s}</option>`
+  ).join('');
+  sizeSelect.classList.toggle('is-active', activeSize !== 'All');
+}
+
+function getFiltered(){
+  let list = products.filter(p=>{
+    const matchCat = activeCategory==='All' || p.category===activeCategory;
+    const matchStatus = activeStatus==='All' || p.status===activeStatus;
+    const matchNote = activeNoteFamily==='All' || p.noteFamily===activeNoteFamily;
+    const matchBrand = activeBrand==='All' || p.brand===activeBrand;
+    const matchSize = activeSize==='All' || p.size===activeSize;
+    const term = searchTerm.toLowerCase();
+    const matchSearch = !term ||
+      (p.brand||'').toLowerCase().includes(term) ||
+      (p.name||'').toLowerCase().includes(term) ||
+      (p.notes||'').toLowerCase().includes(term);
+    return matchCat && matchStatus && matchNote && matchBrand && matchSize && matchSearch;
+  });
+
+  const sortVal = document.getElementById('sortSelect').value;
+  if(sortVal==='brand') list.sort((a,b)=>(a.brand||'').localeCompare(b.brand||''));
+  else if(sortVal==='name') list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  else if(sortVal==='noteFamily') list.sort((a,b)=>(a.noteFamily||'').localeCompare(b.noteFamily||''));
+  else list.sort((a,b)=>(b.dateAdded||0)-(a.dateAdded||0));
+
+  return list;
+}
+
+function render(){
+  buildPills();
+  buildCategoryTiles();
+  const grid = document.getElementById('grid');
+  const list = getFiltered();
+
+  document.getElementById('stats').innerHTML =
+    `<span><b>${products.length}</b> total</span><span><b>${products.filter(p=>p.status==='Active').length}</b> active</span>`;
+
+  const resultsEl = document.getElementById('resultsCount');
+  if(products.length===0){ resultsEl.textContent=''; }
+  else if(list.length===products.length){ resultsEl.innerHTML = `<b>${list.length}</b> fragrance${list.length===1?'':'s'}`; }
+  else{ resultsEl.innerHTML = `Showing <b>${list.length}</b> of <b>${products.length}</b> fragrances`; }
+
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty">
+      <h2>${products.length===0 ? 'Your shelf is empty' : 'Nothing matches'}</h2>
+      <p>${products.length===0 ? 'Add your first fragrance to get started.' : 'Try a different search or filter.'}</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = ()=> openModal(p);
+    card.innerHTML = `
+      <div class="card-top">
+        ${p.noteFamily ? `<span class="note-badge">${escapeHtml(p.noteFamily)}</span>` : '<span></span>'}
+        <div class="status-dot status-${(p.status||'Active').replace(' ','\\ ')}" title="${p.status}"></div>
+      </div>
+      <div>
+        <p class="brand">${escapeHtml(p.brand || 'Unbranded')}</p>
+        <p class="pname">${escapeHtml(p.name || 'Untitled fragrance')}</p>
+      </div>
+      <div class="tags">
+        ${p.category ? `<span class="tag">${escapeHtml(p.category)}</span>` : ''}
+        ${p.size ? `<span class="tag">${escapeHtml(p.size)}</span>` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openModal(p){
+  editingId = p ? p.id : null;
+  document.getElementById('modalTitle').textContent = p ? 'Edit fragrance' : 'Add a fragrance';
+  document.getElementById('fBrand').value = p ? p.brand||'' : '';
+  document.getElementById('fName').value = p ? p.name||'' : '';
+  document.getElementById('fCategory').value = p ? p.category||'EDP' : 'EDP';
+  document.getElementById('fSize').value = p ? p.size||'100ml' : '100ml';
+  document.getElementById('fStatus').value = p ? p.status||'Active' : 'Active';
+  document.getElementById('fNoteFamily').value = p ? p.noteFamily||'Floral' : 'Floral';
+  document.getElementById('fNotes').value = p ? p.notes||'' : '';
+  document.getElementById('deleteBtn').style.display = p ? 'inline-block' : 'none';
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  editingId = null;
+}
+
+async function handleSave(){
+  const brand = document.getElementById('fBrand').value.trim();
+  const name = document.getElementById('fName').value.trim();
+  if(!brand && !name){ alert('Please add at least a brand or fragrance name.'); return; }
+
+  const data = {
+    brand, name,
+    category: document.getElementById('fCategory').value,
+    size: document.getElementById('fSize').value,
+    status: document.getElementById('fStatus').value,
+    noteFamily: document.getElementById('fNoteFamily').value,
+    notes: document.getElementById('fNotes').value.trim(),
+  };
+
+  if(editingId){
+    const idx = products.findIndex(p=>p.id===editingId);
+    if(idx>-1) products[idx] = {...products[idx], ...data};
+  }else{
+    products.push({ id: uid(), dateAdded: Date.now(), ...data });
+  }
+  await saveProducts();
+  closeModal();
+  render();
+}
+
+async function handleDelete(){
+  if(!editingId) return;
+  if(!confirm('Remove this fragrance from your collection?')) return;
+  products = products.filter(p=>p.id!==editingId);
+  await saveProducts();
+  closeModal();
+  render();
+}
+
+document.getElementById('addBtn').onclick = ()=> openModal(null);
+document.getElementById('cancelBtn').onclick = closeModal;
+document.getElementById('saveBtn').onclick = handleSave;
+document.getElementById('deleteBtn').onclick = handleDelete;
+document.getElementById('overlay').onclick = (e)=>{ if(e.target.id==='overlay') closeModal(); };
+document.getElementById('searchInput').oninput = (e)=>{ searchTerm = e.target.value; render(); };
+document.getElementById('sortSelect').onchange = render;
+document.getElementById('noteFamilySelect').onchange = (e)=>{ activeNoteFamily = e.target.value; render(); };
+document.getElementById('brandSelect').onchange = (e)=>{ activeBrand = e.target.value; render(); };
+document.getElementById('sizeSelect').onchange = (e)=>{ activeSize = e.target.value; render(); };
+
+function csvEscape(val){
+  const str = (val===undefined||val===null) ? '' : String(val);
+  if(/[",\n]/.test(str)) return '"' + str.replace(/"/g,'""') + '"';
+  return str;
+}
+document.getElementById('exportCsvBtn').onclick = ()=>{
+  const headers = ['Brand','Fragrance Name','Category','Size','Status','Note Family','Notes'];
+  const rows = products.map(p=>[p.brand,p.name,p.category,p.size,p.status,p.noteFamily,p.notes]);
+  const csv = [headers, ...rows].map(r=>r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fragrance-export-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+/* --- Backup: export / import (JSON) --- */
+document.getElementById('exportBtn').onclick = ()=>{
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    products,
+    tileImages
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `fragrance-backup-${dateStr}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById('importBtn').onclick = ()=>{
+  document.getElementById('importInput').click();
+};
+
+document.getElementById('importInput').onchange = (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev)=>{
+    let parsed;
+    try{
+      parsed = JSON.parse(ev.target.result);
+    }catch(err){
+      alert("That file doesn't look like a valid backup.");
+      return;
+    }
+    if(!parsed || !Array.isArray(parsed.products)){
+      alert("That file doesn't look like a valid backup.");
+      return;
+    }
+    const proceed = confirm(
+      `This will replace your current collection (${products.length} items) with the backup (${parsed.products.length} items). Continue?`
+    );
+    if(!proceed){
+      document.getElementById('importInput').value = '';
+      return;
+    }
+    products = parsed.products || [];
+    tileImages = parsed.tileImages || {};
+    await saveProducts();
+    await saveTileImages();
+    document.getElementById('importInput').value = '';
+    render();
+    alert('Backup restored.');
+  };
+  reader.readAsText(file);
+};
+
+async function init(){
+  await Promise.all([loadProducts(), loadTileImages()]);
+  render();
+}
+init();
+</script>
+</body>
+</html>
